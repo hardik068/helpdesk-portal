@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>May I Help You - Helpdesk Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
+body{background:#f4f7fb;color:#222;line-height:1.6}
+header{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;padding:35px 20px;text-align:center}
+header h1{font-size:2.1rem;margin-bottom:8px}header p{margin-bottom:18px}
+.search-box{max-width:550px;margin:auto}.search-box input{width:100%;padding:13px 16px;border:0;border-radius:8px;font-size:1rem}
+.nav-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;background:#fff;padding:12px;box-shadow:0 2px 6px #0000000f}
+.nav-tabs button{padding:10px 14px;border:0;border-radius:6px;background:#e2e8f0;color:#1e293b;font-weight:bold;cursor:pointer}.nav-tabs button.active{background:#2563eb;color:#fff}
+.container{max-width:1100px;margin:28px auto;padding:0 18px}.section{display:none}.section.active{display:block}
+.card,.stat-box{background:#fff;padding:20px;border-radius:10px;box-shadow:0 2px 8px #0000000d;margin-bottom:16px}
+.categories{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}.cat-btn{padding:8px 15px;border:1px solid #cbd5e1;background:#fff;border-radius:20px;cursor:pointer}.cat-btn.active{background:#1d4ed8;color:#fff}
+.faq-item h3{color:#1e3a8a;margin-bottom:5px}.badge{display:inline-block;padding:3px 10px;font-size:.75rem;border-radius:12px;background:#dbeafe;color:#1d4ed8;margin-bottom:8px;font-weight:bold}.badge.pending{background:#fef3c7;color:#92400e}.badge.approved,.badge.resolved{background:#dcfce7;color:#166534}.badge.rejected{background:#fee2e2;color:#991b1b}
+.form-group{margin-bottom:14px}.form-group label{display:block;font-weight:bold;margin-bottom:5px}.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:1rem}
+.btn-primary,.btn-success,.btn-danger{border:0;padding:10px 16px;border-radius:6px;color:#fff;font-weight:bold;cursor:pointer;margin:3px}.btn-primary{background:#2563eb}.btn-success{background:#16a34a}.btn-danger{background:#dc2626}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}.stat-box{text-align:center}.stat-box h2{font-size:2rem;color:#2563eb}
+table{width:100%;border-collapse:collapse;background:#fff;min-width:650px}th,td{padding:10px;text-align:left;border-bottom:1px solid #e2e8f0;vertical-align:top}th{background:#f1f5f9}.table-wrap{overflow-x:auto}
+.alert{padding:12px 15px;background:#dcfce7;color:#166534;border-radius:6px;margin-bottom:14px;display:none}.muted{color:#64748b;font-size:.92rem}.result{margin-top:12px}.notification{border-left:4px solid #2563eb;background:#eff6ff;padding:12px;margin:9px 0;border-radius:5px}.chat-box{height:280px;overflow:auto;border:1px solid #dbe2ea;padding:12px;border-radius:8px;background:#f8fafc;margin-bottom:12px}.chat-msg{padding:9px 12px;border-radius:9px;margin:8px 0;max-width:85%;white-space:pre-wrap}.bot{background:#e2e8f0;margin-right:auto}.user{background:#dbeafe;margin-left:auto}footer{text-align:center;padding:24px;color:#64748b;font-size:.9rem}
+@media(max-width:600px){header h1{font-size:1.7rem}.nav-tabs button{font-size:.85rem;padding:9px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header>
+<h1>May I Help You?</h1>
+<p>Search instant answers, submit your query, or track your support ticket</p>
+<div class="search-box"><input type="text" id="searchInput" placeholder="Search FAQs (fees, timing, certificate)..." oninput="filterFAQs()"></div>
+</header>
+<nav class="nav-tabs">
+<button class="active" onclick="switchTab('userPortal',this)">Help Center (FAQs)</button>
+<button onclick="switchTab('askForm',this)">Ask a Question</button>
+<button onclick="switchTab('trackTicket',this)">Track Ticket</button>
+<button onclick="switchTab('studentSearch',this)">Search Student Details</button>
+<button onclick="switchTab('notifications',this)">Notifications</button>
+<button onclick="switchTab('chatbot',this)">Chatbot Q&amp;A</button>
+<button onclick="switchTab('applications',this)">Applications</button>
+<button onclick="switchTab('adminPanel',this)">Admin Dashboard</button>
+</nav>
+<main class="container">
+<section id="userPortal" class="section active">
+<div class="categories">
+<button class="cat-btn active" onclick="filterCategory('All',this)">All Topics</button><button class="cat-btn" onclick="filterCategory('General',this)">General</button><button class="cat-btn" onclick="filterCategory('Fees & Accounts',this)">Fees &amp; Accounts</button><button class="cat-btn" onclick="filterCategory('Technical Support',this)">Technical Support</button>
+</div><div id="faqList"></div>
+</section>
+<section id="askForm" class="section"><div class="card"><h2>Submit a Help Request</h2><div id="submitAlert" class="alert"></div>
+<form onsubmit="submitTicket(event)"><div class="form-group"><label>Your Full Name</label><input id="userName" required></div><div class="form-group"><label>Email Address</label><input id="userEmail" type="email" required></div><div class="form-group"><label>Category</label><select id="userCategory"><option>General</option><option>Fees &amp; Accounts</option><option>Technical Support</option></select></div><div class="form-group"><label>Your Question / Problem</label><textarea id="userQuestion" rows="4" required></textarea></div><button class="btn-primary">Submit Request</button></form></div></section>
+<section id="trackTicket" class="section"><div class="card"><h2>Check Your Ticket Status</h2><div class="form-group"><label>Enter Ticket ID</label><input id="trackInput" placeholder="TKT-1001" oninput="renderTickets()"></div><div id="ticketStatusList"></div></div></section>
+<section id="studentSearch" class="section"><div class="card"><h2>Search Student Details</h2><p class="muted">Demo records are stored in this browser. Replace the sample records with your college data.</p><div class="form-group"><label>Enter Student Name, ID or Roll Number</label><input id="studentQuery" placeholder="e.g. STU-101 or 101" oninput="searchStudents()"></div><div id="studentResults" class="result"></div></div></section>
+<section id="notifications" class="section"><div class="card"><h2>Notification System</h2><p class="muted">Application and ticket status updates appear here on this device.</p><div id="notificationList"></div></div></section>
+<section id="chatbot" class="section"><div class="card"><h2>Chatbot Question &amp; Answer</h2><div id="chatMessages" class="chat-box"><div class="chat-msg bot">Hello! Ask me about fees, working hours, password, ticket, application or certificate.</div></div><form onsubmit="sendChat(event)"><div class="form-group"><input id="chatInput" placeholder="Type your question..." required></div><button class="btn-primary">Send</button></form></div></section>
+<section id="applications" class="section"><div class="card"><h2>Submit an Application</h2><div id="applicationAlert" class="alert"></div><form onsubmit="submitApplication(event)"><div class="form-group"><label>Student Name</label><input id="appStudentName" required></div><div class="form-group"><label>Student ID / Roll Number</label><input id="appStudentId" required></div><div class="form-group"><label>Email Address</label><input id="appEmail" type="email" required></div><div class="form-group"><label>Application Type</label><select id="appType"><option>Bonafide Certificate</option><option>Fee Receipt Request</option><option>Leave Application</option><option>Other</option></select></div><div class="form-group"><label>Reason / Details</label><textarea id="appReason" rows="3" required></textarea></div><button class="btn-primary">Submit Application</button></form></div><div class="card"><h2>My Application Status</h2><div class="form-group"><label>Enter Student ID / Roll Number</label><input id="myAppSearch" placeholder="Enter your ID" oninput="renderMyApplications()"></div><div id="myApplications"></div></div></section>
+<section id="adminPanel" class="section">
+<div class="stats"><div class="stat-box"><h2 id="totalCount">0</h2><p>Total Requests</p></div><div class="stat-box"><h2 id="pendingCount">0</h2><p>Pending Tickets</p></div><div class="stat-box"><h2 id="resolvedCount">0</h2><p>Resolved Tickets</p></div><div class="stat-box"><h2 id="appPendingCount">0</h2><p>Pending Applications</p></div></div>
+<div class="card"><h2>Manage User Requests</h2><div class="table-wrap"><table><thead><tr><th>Ticket ID</th><th>User</th><th>Question</th><th>Status</th><th>Admin Reply</th></tr></thead><tbody id="adminTableBody"></tbody></table></div></div>
+<div class="card"><h2>Approve / Reject Applications</h2><div class="table-wrap"><table><thead><tr><th>Application ID</th><th>Student</th><th>Student ID</th><th>Type &amp; Reason</th><th>Status</th><th>Action</th></tr></thead><tbody id="applicationTableBody"></tbody></table></div></div>
+</section>
+</main>
+<footer>May I Help You - Student &amp; Customer Support System</footer>
+<script>
+const faqs=[
+{category:'General',question:'What are the working hours of the helpdesk?',answer:'Our support desk is open Monday to Saturday from 9:00 AM to 6:00 PM.'},
+{category:'Fees & Accounts',question:'How can I download my fee receipt?',answer:'Log in to your student account, open the Billing section, and select Download Receipt.'},
+{category:'Technical Support',question:'I forgot my portal password. How do I reset it?',answer:'Use Forgot Password on the login screen or contact the college administrator.'},
+{category:'General',question:'How long does it take to get a reply?',answer:'Most queries are answered within 24 working hours.'},
+{category:'General',question:'How can I get a bonafide certificate?',answer:'Submit a Bonafide Certificate application in the Applications tab and track its status.'}
+];
+const students=[
+{ id:'STU-101',roll:'101',name:'Rahul Sharma',course:'BCA',year:'SYBCA',email:'rahul@example.com'},
+{ id:'STU-102',roll:'102',name:'Priya Patel',course:'BCA',year:'FYBCA',email:'priya@example.com'},
+{ id:'STU-103',roll:'103',name:'Amit Shah',course:'BCA',year:'TYBCA',email:'amit@example.com'}
+];
+let tickets=JSON.parse(localStorage.getItem('helpdeskTickets')||'[]');
+let applications=JSON.parse(localStorage.getItem('helpdeskApplications')||'[]');
+let notifications=JSON.parse(localStorage.getItem('helpdeskNotifications')||'[]');
+let activeCategory='All';
+function saveData(){localStorage.setItem('helpdeskTickets',JSON.stringify(tickets));localStorage.setItem('helpdeskApplications',JSON.stringify(applications));localStorage.setItem('helpdeskNotifications',JSON.stringify(notifications));}
+function addNotification(text){notifications.unshift({text,date:new Date().toLocaleString()});saveData();renderNotifications();}
+function switchTab(id,btn){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav-tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(id==='adminPanel')renderAdmin();if(id==='notifications')renderNotifications();if(id==='trackTicket')renderTickets();if(id==='applications')renderMyApplications();}
+function renderFAQs(){const q=(document.getElementById('searchInput').value||'').toLowerCase();const list=faqs.filter(f=>(activeCategory==='All'||f.category===activeCategory)&&(f.question+' '+f.answer+' '+f.category).toLowerCase().includes(q));document.getElementById('faqList').innerHTML=list.length?list.map(f=>`<div class="card faq-item"><span class="badge">${f.category}</span><h3>${f.question}</h3><p>${f.answer}</p></div>`).join(''):'<p>No matching FAQs found.</p>';}
+function filterFAQs(){renderFAQs()}function filterCategory(cat,btn){activeCategory=cat;document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderFAQs();}
+function submitTicket(e){e.preventDefault();const t={id:'TKT-'+Date.now().toString().slice(-6),name:userName.value.trim(),email:userEmail.value.trim(),category:userCategory.value,question:userQuestion.value.trim(),status:'Pending',reply:''};tickets.unshift(t);saveData();document.getElementById('submitAlert').style.display='block';document.getElementById('submitAlert').textContent='Request submitted! Your Ticket ID is '+t.id; e.target.reset();addNotification('New ticket '+t.id+' submitted. Status: Pending.');renderAdmin();}
+function renderTickets(){const query=(document.getElementById('trackInput').value||'').trim().toLowerCase();const found=tickets.filter(t=>!query||t.id.toLowerCase().includes(query));document.getElementById('ticketStatusList').innerHTML=found.length?found.map(t=>`<div class="card"><b>${t.id}</b><p>${escapeHTML(t.question)}</p><span class="badge ${statusClass(t.status)}">${t.status}</span><p>Admin Reply: ${escapeHTML(t.reply||'No reply yet')}</p></div>`).join(''):'<p>No ticket found.</p>';}
+function renderAdmin(){document.getElementById('totalCount').textContent=tickets.length;document.getElementById('pendingCount').textContent=tickets.filter(t=>t.status==='Pending').length;document.getElementById('resolvedCount').textContent=tickets.filter(t=>t.status==='Resolved').length;document.getElementById('appPendingCount').textContent=applications.filter(a=>a.status==='Pending').length;document.getElementById('adminTableBody').innerHTML=tickets.length?tickets.map(t=>`<tr><td>${t.id}</td><td>${escapeHTML(t.name)}</td><td>${escapeHTML(t.question)}</td><td><select onchange="updateTicketStatus('${t.id}',this.value)"><option ${t.status==='Pending'?'selected':''}>Pending</option><option ${t.status==='Resolved'?'selected':''}>Resolved</option></select></td><td><input id="reply-${t.id}" value="${escapeAttr(t.reply)}" placeholder="Write reply"><button class="btn-primary" onclick="saveReply('${t.id}')">Save</button></td></tr>`).join(''):'<tr><td colspan="5">No requests yet.</td></tr>';
+document.getElementById('applicationTableBody').innerHTML=applications.length?applications.map(a=>`<tr><td>${a.id}</td><td>${escapeHTML(a.name)}</td><td>${escapeHTML(a.studentId)}</td><td>${escapeHTML(a.type)}<br>${escapeHTML(a.reason)}</td><td><span class="badge ${statusClass(a.status)}">${a.status}</span></td><td><button class="btn-success" onclick="decideApplication('${a.id}','Approved')">Approve</button><button class="btn-danger" onclick="decideApplication('${a.id}','Rejected')">Reject</button></td></tr>`).join(''):'<tr><td colspan="6">No applications yet.</td></tr>';}
+function updateTicketStatus(id,status){const t=tickets.find(x=>x.id===id);if(t){t.status=status;saveData();addNotification('Ticket '+id+' status changed to '+status+'.');renderAdmin();renderTickets();}}
+function saveReply(id){const t=tickets.find(x=>x.id===id);if(t){t.reply=document.getElementById('reply-'+id).value;saveData();addNotification('Admin replied to ticket '+id+'.');renderAdmin();}}
+function searchStudents(){const q=(document.getElementById('studentQuery').value||'').toLowerCase().trim();const found=students.filter(s=>(s.id+' '+s.roll+' '+s.name+' '+s.course+' '+s.year).toLowerCase().includes(q));document.getElementById('studentResults').innerHTML=!q?'<p>Enter a student name, ID or roll number.</p>':found.length?found.map(s=>`<div class="card"><b>${escapeHTML(s.name)}</b><p>Student ID: ${s.id}</p><p>Roll Number: ${s.roll}</p><p>Course: ${s.course} | Year: ${s.year}</p><p>Email: ${escapeHTML(s.email)}</p></div>`).join(''):'<p>No student record found.</p>';}
+function renderNotifications(){document.getElementById('notificationList').innerHTML=notifications.length?notifications.map(n=>`<div class="notification"><b>${escapeHTML(n.text)}</b><div class="muted">${n.date}</div></div>`).join(''):'<p>No notifications yet.</p>';}
+function sendChat(e){e.preventDefault();const input=document.getElementById('chatInput');const question=input.value.trim();if(!question)return;addChat(question,'user');const q=question.toLowerCase();let answer='Sorry, I do not have an answer for that yet. Please use Ask a Question to contact the helpdesk.';if(q.includes('fee')||q.includes('receipt'))answer='For fee receipts, log in to your student account and open the Billing section. If you still need help, submit a Fees & Accounts request.';else if(q.includes('time')||q.includes('hour')||q.includes('open'))answer='The helpdesk is open Monday to Saturday, 9:00 AM to 6:00 PM.';else if(q.includes('password')||q.includes('login'))answer='Use the Forgot Password option on the login page, or contact your college administrator.';else if(q.includes('ticket')||q.includes('status'))answer='Open Track Ticket and enter your Ticket ID to view the latest status.';else if(q.includes('bonafide')||q.includes('certificate'))answer='Open Applications, choose Bonafide Certificate, fill the form and submit it. You can track the decision using your Student ID.';else if(q.includes('application')||q.includes('approve')||q.includes('reject'))answer='Submit your application in the Applications tab. The admin can approve or reject it, and the updated status will appear in My Application Status.';setTimeout(()=>addChat(answer,'bot'),250);input.value='';}
+function addChat(text,type){const box=document.getElementById('chatMessages');const div=document.createElement('div');div.className='chat-msg '+type;div.textContent=text;box.appendChild(div);box.scrollTop=box.scrollHeight;}
+function submitApplication(e){e.preventDefault();const a={id:'APP-'+Date.now().toString().slice(-6),name:appStudentName.value.trim(),studentId:appStudentId.value.trim(),email:appEmail.value.trim(),type:appType.value,reason:appReason.value.trim(),status:'Pending'};applications.unshift(a);saveData();const alertBox=document.getElementById('applicationAlert');alertBox.style.display='block';alertBox.textContent='Application submitted. Your Application ID is '+a.id;e.target.reset();addNotification('Application '+a.id+' submitted by '+a.name+'. Status: Pending.');renderAdmin();renderMyApplications();}
+function decideApplication(id,status){const a=applications.find(x=>x.id===id);if(a){a.status=status;saveData();addNotification('Application '+id+' for '+a.name+' was '+status+'.');renderAdmin();renderMyApplications();}}
+function renderMyApplications(){const q=(document.getElementById('myAppSearch').value||'').trim().toLowerCase();const found=applications.filter(a=>q&&a.studentId.toLowerCase()===q);document.getElementById('myApplications').innerHTML=!q?'<p>Enter your Student ID / Roll Number to see your applications.</p>':found.length?found.map(a=>`<div class="card"><b>${a.id} - ${escapeHTML(a.type)}</b><p>${escapeHTML(a.reason)}</p><span class="badge ${statusClass(a.status)}">${a.status}</span></div>`).join(''):'<p>No application found for this Student ID.</p>';}
+function statusClass(s){return s==='Pending'?'pending':s==='Rejected'?'rejected':s==='Resolved'||s==='Approved'?'resolved':'';}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}function escapeAttr(s){return escapeHTML(s).replace(/`/g,'&#96;');}
+renderFAQs();renderAdmin();renderTickets();renderNotifications();renderMyApplications();
+</script>
+</body>
+</html>
